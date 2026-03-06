@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>購物衝動冷靜器 🧊 | 放下那張卡，我們有話好說</title>
+    <style>
+        :root {
+            --primary: #FF3B30;
+            --secondary: #007AFF;
+            --bg: #F2F2F7;
+            --card: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, "Noto Sans TC", sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: #1C1C1E;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.5s;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card);
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #E5E5EA;
+            border-radius: 3px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #E5E5EA;
+            border-radius: 15px;
+            margin-top: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 15px;
+        }
+
+        .btn-next {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-next:hover {
+            opacity: 0.9;
+            transform: scale(0.98);
+        }
+
+        .option {
+            background: #F2F2F7;
+            color: #1C1C1E;
+            text-align: left;
+            margin-top: 10px;
+            border: 2px solid transparent;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background: #FFF;
+        }
+
+        .result {
+            text-align: center;
+        }
+
+        .verdict {
+            font-size: 32px;
+            font-weight: 900;
+            margin: 20px 0;
+        }
+
+        .message {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #3A3A3C;
+            margin-bottom: 20px;
+        }
+
+        .future-sim {
+            background: #FFF9E6;
+            border: 1px dashed #FFCC00;
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            color: #8A6D00;
+            margin-top: 20px;
+        }
+
+        .share-btn {
+            background: #34C759;
+            color: white;
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+        <div class="header">
+            <h1 id="title">🧊 購物冷靜器</h1>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+        </div>
+
+        <!-- Step 1: Basic Info -->
+        <div class="step active" id="step1">
+            <p>告訴我有什麼鬼東西在誘惑你？</p>
+            <input type="text" id="itemName" placeholder="例如：一台會唱歌的馬桶">
+            <input type="number" id="itemPrice" placeholder="它的身價是多少？">
+            <button class="btn-next" onclick="nextStep(2)">開始靈魂拷問</button>
+        </div>
+
+        <!-- Step 2-4: Random Questions -->
+        <div class="step" id="stepQ">
+            <p id="qText">問題載入中...</p>
+            <div id="options"></div>
+        </div>
+
+        <!-- Step 5: Result -->
+        <div class="step" id="stepResult">
+            <div class="result">
+                <div class="verdict" id="resVerdict">🚫 不要買</div>
+                <div class="message" id="resMsg">結論載入中...</div>
+                <div class="future-sim" id="resSim">未來模擬：這東西3個月後會被你拿來墊桌腳。</div>
+                <button class="share-btn" onclick="copyResult()">📋 複製結論分享給毀滅戰友</button>
+                <button class="option" onclick="location.reload()">🔄 再冷靜一次</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "這東西如果你買了，你打算放在哪？", a: [
+                    { t: "供在神桌上每天膜拜", s: -1 },
+                    { t: "隨便塞子沙發縫裡", s: -3 },
+                    { t: "放在顯眼處讓前任後悔", s: -2 }
+                ]
+            },
+            {
+                q: "如果把它換算成滷肉飯，你可以吃幾碗？", a: [
+                    { t: "大概可以吃一年，夠我胖死", s: -3 },
+                    { t: "吃一個月，還能加顆蛋", s: -2 },
+                    { t: "只能吃三碗，所以我還是買它吧", s: -1 }
+                ]
+            },
+            {
+                q: "這玩意兒在網路上有沒有負評？", a: [
+                    { t: "一堆人罵，但我眼瞎看不見", s: -3 },
+                    { t: "評價兩極，我的大腦選擇失憶", s: -2 },
+                    { t: "清一色好評，雖然可能是工讀生寫的", s: -1 }
+                ]
+            },
+            {
+                q: "你的存款看到這筆交易後會怎樣？", a: [
+                    { t: "直接吐血身亡", s: -4 },
+                    { t: "在那邊瑟瑟發抖", s: -2 },
+                    { t: "存款說：『我早就沒了，別找我』", s: -3 }
+                ]
+            },
+            {
+                q: "這東西你能不能用它賺到錢？", a: [
+                    { t: "能！我打算用它來做自媒體（大概）", s: -1 },
+                    { t: "不能，純粹是拿來燒錢的", s: -3 },
+                    { t: "這是一種投資，雖然收益是負的", s: -2 }
+                ]
+            }
+        ];
+
+        const sims = [
+            "這東西2個月後會因為你嫌佔位，而被你掛在閒魚上以1折求出清。",
+            "這份熱情大概只會維持到包裹拆開的那3秒鐘。",
+            "你媽看到這個東西後，會問你是不是被詐騙集團洗腦了。",
+            "半年後，你會完全忘記這東西叫什麼，只知道它很擋路。",
+            "這大概會成為你這輩子買過最貴的裝飾品，且還是很醜的那種。"
+        ];
+
+        const verdicts = [
+            { min: -12, max: -8, v: "🛑 絕對不准買！", m: "你現在的狀態就像被外星人洗腦了。這東西除了浪費錢之外毫無用處，把手機關掉，去喝杯開水！" },
+            { min: -7, max: -4, v: "⚠️ 請三思好嗎？", m: "你的理智正在跟你玩躲貓貓。雖然它很有趣，但如果你忍三天再回來，你保證會忘記它是什麼。" },
+            { min: -3, max: 0, v: "✅ 買啦哪次不買", m: "既然你都決定要當月光族了，那至少買個讓自己開心的東西吧。這就是人生啊！" }
+        ];
+
+        let currentScore = 0;
+        let selectedQs = [];
+
+        function nextStep(step) {
+            const name = document.getElementById('itemName').value;
+            const price = document.getElementById('itemPrice').value;
+            if (!name || !price) {
+                document.querySelector('.app').classList.add('shake');
+                setTimeout(() => document.querySelector('.app').classList.remove('shake'), 500);
+                return;
+            }
+
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('stepQ').classList.add('active');
+            document.getElementById('progress').style.width = "33%";
+
+            startQuestions();
+        }
+
+        function startQuestions() {
+            selectedQs = [...questions].sort(() => 0.5 - Math.random()).slice(0, 3);
+            showQuestion(0);
+        }
+
+        function showQuestion(idx) {
+            if (idx >= 3) {
+                showResult();
+                return;
+            }
+            const qData = selectedQs[idx];
+            document.getElementById('qText').textContent = qData.q;
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            qData.a.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option';
+                btn.textContent = opt.t;
+                btn.onclick = () => {
+                    currentScore += opt.s;
+                    document.getElementById('progress').style.width = ((idx + 1) / 3 * 100) + "%";
+                    showQuestion(idx + 1);
+                };
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function showResult() {
+            document.getElementById('stepQ').classList.remove('active');
+            document.getElementById('stepResult').classList.add('active');
+            document.getElementById('progress').style.width = "100%";
+
+            const res = verdicts.find(v => currentScore >= v.min && currentScore <= v.max) || verdicts[0];
+            document.getElementById('resVerdict').textContent = res.v;
+            if (currentScore <= -6) document.getElementById('resVerdict').style.color = "#FF3B30";
+            document.getElementById('resMsg').innerHTML = `針對『${document.getElementById('itemName').value}』，<br><br>${res.m}`;
+            document.getElementById('resSim').textContent = "🔮 未來模擬：" + sims[Math.floor(Math.random() * sims.length)];
+        }
+
+        function copyResult() {
+            const text = `💸 【購物冷靜器】鑑定報告：\n產品：${document.getElementById('itemName').value}\n結論：${document.getElementById('resVerdict').textContent}\n\n${document.getElementById('resMsg').innerText}\n\n👉 誰來阻止我一下：https://liouyuting112.github.io/shopping-cooler/`;
+            navigator.clipboard.writeText(text).then(() => alert('已複製結論！趕快貼給別人笑吧 🤡'));
+        }
+    </script>
+
+</body>
+
+</html>
